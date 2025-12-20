@@ -8,19 +8,26 @@ import (
 	"project/internal/service"
 )
 
-type UserHandler struct {
+type UserHandler interface {
+	Register(ctx *gin.Context)
+	Login(ctx *gin.Context)
+	GetProfile(ctx *gin.Context)
+	UpdateProfile(ctx *gin.Context)
+}
+
+type userHandler struct {
 	*Handler
 	userService service.UserService
 }
 
-func NewUserHandler(handler *Handler, userService service.UserService) *UserHandler {
-	return &UserHandler{
+func NewUserHandler(handler *Handler, userService service.UserService) UserHandler {
+	return &userHandler{
 		Handler:     handler,
 		userService: userService,
 	}
 }
 
-func (h *UserHandler) Register(ctx *gin.Context) {
+func (h *userHandler) Register(ctx *gin.Context) {
 	req := new(v1.RegisterRequest)
 	if err := ctx.ShouldBindJSON(req); err != nil {
 		v1.HandleError(ctx, http.StatusBadRequest, v1.ErrBadRequest, nil)
@@ -36,7 +43,7 @@ func (h *UserHandler) Register(ctx *gin.Context) {
 	v1.HandleSuccess(ctx, nil)
 }
 
-func (h *UserHandler) Login(ctx *gin.Context) {
+func (h *userHandler) Login(ctx *gin.Context) {
 	var req v1.LoginRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		v1.HandleError(ctx, http.StatusBadRequest, v1.ErrBadRequest, nil)
@@ -53,7 +60,7 @@ func (h *UserHandler) Login(ctx *gin.Context) {
 	})
 }
 
-func (h *UserHandler) GetProfile(ctx *gin.Context) {
+func (h *userHandler) GetProfile(ctx *gin.Context) {
 	userId := GetUserIdFromCtx(ctx)
 	if userId == "" {
 		v1.HandleError(ctx, http.StatusUnauthorized, v1.ErrUnauthorized, nil)
@@ -69,7 +76,7 @@ func (h *UserHandler) GetProfile(ctx *gin.Context) {
 	v1.HandleSuccess(ctx, user)
 }
 
-func (h *UserHandler) UpdateProfile(ctx *gin.Context) {
+func (h *userHandler) UpdateProfile(ctx *gin.Context) {
 	userId := GetUserIdFromCtx(ctx)
 
 	var req v1.UpdateProfileRequest
