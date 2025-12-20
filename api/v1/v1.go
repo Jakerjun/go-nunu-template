@@ -18,7 +18,7 @@ func HandleSuccess(ctx *gin.Context, data interface{}) {
 	}
 	resp := Response{Code: errorCodeMap[ErrSuccess], Message: ErrSuccess.Error(), Data: data}
 	if _, ok := errorCodeMap[ErrSuccess]; !ok {
-		resp = Response{Code: 0, Message: "", Data: data}
+		resp = Response{Code: 200, Message: "request success", Data: data}
 	}
 	ctx.JSON(http.StatusOK, resp)
 }
@@ -29,7 +29,7 @@ func HandleError(ctx *gin.Context, httpCode int, err error, data interface{}) {
 	}
 	resp := Response{Code: errorCodeMap[err], Message: err.Error(), Data: data}
 	if _, ok := errorCodeMap[err]; !ok {
-		resp = Response{Code: 500, Message: "unknown error", Data: data}
+		resp = Response{Code: 500, Message: "request error!", Data: data}
 	}
 	ctx.JSON(httpCode, resp)
 }

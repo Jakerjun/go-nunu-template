@@ -23,10 +23,12 @@ func NewHTTPServer(
 
 	s.Use(
 		middleware.CORSMiddleware(),
-		middleware.ResponseLogMiddleware(deps.Logger),
-		middleware.RequestLogMiddleware(deps.Logger),
+		//middleware.ResponseLogMiddleware(deps.Logger),
+		//middleware.RequestLogMiddleware(deps.Logger),
 		//middleware.SignMiddleware(log),
 	)
+
+	// 测试页面
 	s.GET("/", func(ctx *gin.Context) {
 		deps.Logger.WithContext(ctx).Info("hello")
 		apiV1.HandleSuccess(ctx, map[string]interface{}{
